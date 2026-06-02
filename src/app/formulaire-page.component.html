@@ -1,0 +1,203 @@
+<div class="page-container">
+  <div class="toolbar">
+    <div>
+      <h1>Fiche d'Identification du Formateur</h1>
+      <p>Équivalent Angular de l'interface Flutter du formulaire.</p>
+    </div>
+    <button class="ghost-button" type="button" (click)="onReset()" [disabled]="isLoading || isSubmitting">
+      Nettoyer
+    </button>
+  </div>
+
+  <div class="content-grid">
+    <section class="form-panel">
+      <form class="form-card" (ngSubmit)="onSubmit()">
+        <div class="action-group">
+          <input type="file" #pdfInput name="fichePdf" id="fichePdf" accept="application/pdf" hidden (change)="onPdfSelected($event)" />
+          <button class="primary-button" type="button" (click)="onAddPdf()" [disabled]="isLoading || isSubmitting">
+            Ajouter un fichier PDF de la fiche
+          </button>
+          <button class="secondary-button" type="button" (click)="onFillFromPdf()" [disabled]="!fichePdfName || isLoading || isSubmitting">
+            Remplir le formulaire à partir du PDF
+          </button>
+        </div>
+
+        <div *ngIf="fichePdfName" class="pdf-info">
+          <strong>PDF sélectionné :</strong> {{ fichePdfName }}
+        </div>
+
+        <div class="section-header">I. IDENTITÉ</div>
+        <div class="field-grid">
+          <label>
+            Identifiant
+            <input type="text" id="identifiant" [(ngModel)]="identifiant"  name="identifiant" autocomplete="username" required />
+          </label>
+          <label>
+            1. Nom
+            <input type="text" id="nom" [(ngModel)]="nom" name="nom" autocomplete="family-name" required />
+          </label>
+          <label>
+            2. Postnom
+            <input type="text" id="postnom" [(ngModel)]="postnom" name="postnom" autocomplete="additional-name" required />
+          </label>
+          <label>
+            3. Prénom
+            <input type="text" id="prenom" [(ngModel)]="prenom" name="prenom" autocomplete="given-name" required />
+          </label>
+          <label>
+            4. Sexe
+            <select id="sexe" [(ngModel)]="sexe" name="sexe" required>
+              <option value="" disabled>Sélectionner</option>
+              <option value="Masculin">Masculin</option>
+              <option value="Féminin">Féminin</option>
+            </select>
+          </label>
+          <label>
+            5.1. Lieu de naissance
+            <input type="text" id="lieuNaissance" [(ngModel)]="lieuNaissance" name="lieuNaissance" required />
+          </label>
+          <label>
+            5.2. Date de naissance
+            <input type="date" id="dateNaissance" [(ngModel)]="dateNaissance" name="dateNaissance" required />
+          </label>
+          <label>
+            6. Adresse
+            <input type="text" id="adresse" [(ngModel)]="adresse" name="adresse" autocomplete="street-address" required />
+          </label>
+          <label>
+            7. Ville
+            <input type="text" id="ville" [(ngModel)]="ville" name="ville" autocomplete="address-level2" required />
+          </label>
+          <label>
+            8. Territoire
+            <input type="text" id="territoire" [(ngModel)]="territoire" name="territoire" required />
+          </label>
+          <label>
+            9. Province
+            <select id="province" [(ngModel)]="province" name="province" autocomplete="address-level1" required>
+              <option value="" disabled>Sélectionner</option>
+              <option *ngFor="let province of provinces" [value]="province">{{ province }}</option>
+            </select>
+          </label>
+          <label>
+            10. Contact
+            <input type="tel" id="contact" [(ngModel)]="contact" name="contact" autocomplete="tel" required />
+          </label>
+        </div>
+
+        <div class="section-header">II. INFORMATIONS PROFESSIONNELLES</div>
+        <div class="field-grid">
+          <label>
+            11. Filière
+            <input type="text" id="filiere" [(ngModel)]="filiere" name="filiere" required />
+          </label>
+          <label>
+            12. Spécialité métier
+            <input type="text" id="specialite" [(ngModel)]="specialite" name="specialite" required />
+          </label>
+          <label>
+            13. Expérience (ans)
+            <input type="number" id="experience" [(ngModel)]="experience" name="experience" min="0" required />
+          </label>
+          <label>
+            14. Lieu d'exercice professionnel
+            <input type="text" id="lieuExercice" [(ngModel)]="lieuExercice" name="lieuExercice" required />
+          </label>
+          <label>
+            15. Lieu de stage
+            <input type="text" id="lieuStage" [(ngModel)]="lieuStage" name="lieuStage" />
+          </label>
+          <label>
+            16. Qualification professionnelle
+            <input type="text" id="qualification" [(ngModel)]="qualification" name="qualification" />
+          </label>
+        </div>
+
+        <div class="section-header">III. LES MÉTIERS OU SPÉCIALITÉS À FORMER</div>
+        <div class="metiers-grid">
+          <label *ngFor="let label of metiersLabels; let i = index">
+            {{ label }}
+            <input type="text" [id]="'metier' + i" [(ngModel)]="metiers[i]" [name]="'metier' + i" autocomplete="off" />
+          </label>
+        </div>
+
+        <div class="section-header">IV. INFORMATION DE L'ÉTABLISSEMENT</div>
+        <div class="inline-buttons">
+          <button class="secondary-button" type="button" (click)="onAddEtablissement()">Ajouter un établissement</button>
+          <button class="secondary-button" type="button" (click)="onRefreshEtablissements()" [disabled]="isLoading">Rafraîchir la liste</button>
+        </div>
+        <label>
+          Établissement
+            <select id="selectedEtablissement" [(ngModel)]="selectedEtablissement" name="selectedEtablissement" required>
+            <option value="" disabled>Sélectionner</option>
+            <option *ngFor="let etab of etablissements" [value]="etab">{{ etab }}</option>
+          </select>
+        </label>
+
+        <div class="section-header">PIÈCES JOINTES</div>
+        <div class="inline-buttons">
+          <button class="primary-button" type="button" (click)="onCropPhoto()" [disabled]="isProcessingCrop || !pdfImageBase64">Rogner la photo du PDF</button>
+          <span *ngIf="selectedPhoto" class="status-chip success">Photo sélectionnée</span>
+        </div>
+        <div class="image-preview" *ngIf="selectedPhoto && cropResultPhoto">
+          <p>Aperçu de la photo rognée</p>
+          <img [src]="cropResultPhoto" alt="Photo rognée" />
+        </div>
+
+        <div class="inline-buttons">
+          <button class="primary-button" type="button" (click)="onCropSignature()" [disabled]="isProcessingCrop || !pdfImageBase64">Rogner la signature du PDF</button>
+          <span *ngIf="selectedSignature" class="status-chip success">Signature sélectionnée</span>
+        </div>
+        <div class="image-preview" *ngIf="selectedSignature && cropResultSignature">
+          <p>Aperçu de la signature rognée</p>
+          <img [src]="cropResultSignature" alt="Signature rognée" />
+        </div>
+
+        <button class="submit-button" type="submit" [disabled]="isSubmitting">{{ isSubmitting ? 'Enregistrement...' : 'Enregistrer' }}</button>
+      </form>
+    </section>
+
+    <div class="crop-dialog" *ngIf="cropDialogOpen">
+      <div class="crop-dialog-backdrop" (click)="onCancelCrop()"></div>
+      <div class="crop-dialog-card">
+        <h2>Rogner {{ cropMode === 'photo' ? 'photo' : 'signature' }}</h2>
+        <div class="cropper-wrapper">
+          <image-cropper
+            [imageBase64]="pdfImageBase64 || undefined"
+            [maintainAspectRatio]="false"
+            [resizeToWidth]="1000"
+            [cropperMinWidth]="100"
+            [cropperMinHeight]="100"
+            [autoCrop]="true"
+            output="base64"
+            format="png"
+            (imageCropped)="onImageCropped($event)"
+            (loadImageFailed)="onCropImageLoadFailed()"
+          ></image-cropper>
+        </div>
+        <div class="crop-actions">
+          <button class="secondary-button" type="button" (click)="onCancelCrop()">Annuler</button>
+          <button class="primary-button" type="button" (click)="onApplyCrop()" [disabled]="!croppedImageBase64">Valider le rognage</button>
+        </div>
+      </div>
+    </div>
+
+    <aside class="preview-panel">
+      <div class="preview-card" *ngIf="!fichePdfName">
+        <p>Aucun PDF sélectionné</p>
+      </div>
+      <div class="preview-card" *ngIf="fichePdfName">
+        <p><strong>PDF sélectionné :</strong> {{ fichePdfName }}</p>
+        <div class="pdf-embed" *ngIf="pdfUrl; else pdfPlaceholder">
+          <iframe [src]="pdfUrl" title="Aperçu du PDF"></iframe>
+        </div>
+        <ng-template #pdfPlaceholder>
+          <div class="pdf-placeholder">
+            <p>Visualisation du PDF non implémentée dans cette version UI.</p>
+          </div>
+        </ng-template>
+      </div>
+      <div class="error-message" *ngIf="errorMessagePdf">{{ errorMessagePdf }}</div>
+    </aside>
+  </div>
+</div>

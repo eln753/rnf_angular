@@ -7,6 +7,9 @@ import {
 import express from 'express';
 import { join } from 'node:path';
 
+// Allow parsing large JSON bodies (base64 images)
+const jsonParser = express.json({ limit: '20mb' });
+
 const browserDistFolder = join(import.meta.dirname, '../browser');
 
 const app = express();
@@ -34,6 +37,13 @@ app.use(
     redirect: false,
   }),
 );
+
+// Accept JSON bodies for API endpoints
+app.use(jsonParser);
+
+// The previous `/api/save-image` endpoint was removed because images are now
+// downloaded client-side. If you later need server-side storage, re-add a
+// controlled endpoint here.
 
 /**
  * Handle all other requests by rendering the Angular application.
